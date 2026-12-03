@@ -181,6 +181,11 @@ button{font:inherit;cursor:pointer;border:0}
 #solo .score{font-weight:900;font-size:18px;color:#4a2e08}
 #solo .score b{font-family:"Yusei Magic",sans-serif;font-size:54px;color:#b8202e;margin-right:4px}
 #solo .rec{font-size:13px;color:#7a6a50;font-weight:700;margin-top:2px}
+.order li{opacity:.55;transition:.2s}
+.order li.fix{opacity:1;animation:fixpop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fixpop{0%{transform:scale(.9)}100%{transform:none}}
+.order li b{font-weight:900}
+.sheet .ok:disabled{opacity:.45}
 .rank li i{width:16px;height:16px;border-radius:50%}
 </style>
 </head>
@@ -199,12 +204,12 @@ button{font:inherit;cursor:pointer;border:0}
   <button id="bIn" title="ズームイン"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <button id="bOut" title="ズームアウト"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
   <button id="bAll" title="全体を見る">全体</button>
-  <button id="bMe" title="いまの人のコマへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <button id="bMe" title="今の人のコマへ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
 </div>
 
 <div id="bottom">
   <div id="toast"></div>
-  <button id="roll" disabled><span class="mini"><b></b><b class="x"></b><b></b><b class="x"></b><b></b><b class="x"></b><b></b><b class="x"></b><b></b></span><span class="who"></span>サイコロをふる</button>
+  <button id="roll" disabled><span class="mini"><b></b><b class="x"></b><b></b><b class="x"></b><b></b><b class="x"></b><b></b><b class="x"></b><b></b></span><span class="who"></span>サイコロを振る</button>
 </div>
 
 <div id="diceOv" hidden>
@@ -220,11 +225,11 @@ button{font:inherit;cursor:pointer;border:0}
 <div class="panel" id="setup"><div class="pw">
   <div class="card">
     <h1><small>神戸大学応援団総部吹奏楽部<br>第59回定期演奏会</small>トロンボーンパート<br>すごろく</h1>
-    <div class="lbl">あそぶ人数</div>
+    <div class="lbl">遊ぶ人数</div>
     <div class="seg" id="counts"></div>
-    <div class="lbl">なまえ（空欄でもOK）</div>
+    <div class="lbl">名前（空欄でもOK）</div>
     <div class="names" id="names"></div>
-    <button class="go" id="startBtn">はじめる！</button>
+    <button class="go" id="startBtn">始める！</button>
   </div>
   <div class="card howto">
     <div class="ht">画面操作</div>
@@ -240,14 +245,14 @@ button{font:inherit;cursor:pointer;border:0}
     <h1><small>神戸大学応援団総部吹奏楽部<br>第59回定期演奏会</small><span id="resTitle">全員ゴール！</span></h1>
     <div id="solo" hidden></div>
     <ol class="rank" id="rank"></ol>
-    <button class="go" id="againBtn">もう一度あそぶ</button>
+    <button class="go" id="againBtn">もう一度遊ぶ</button>
   </div>
 </div>
 
 <script>
 /* =========================================================
    マスの定義（ここを書き換えればマスの内容が変わる）
-   e: 効果  fwd=すすむ back=もどる rest=休み dice=サイコロの目だけすすむ
+   e: 効果  fwd=進む back=戻る rest=休み dice=サイコロの目だけ進む
            warp=n マス以内の好きなマスへ home=ふりだし none=なにもないマス
    ========================================================= */
 const SQUARES=[
@@ -325,11 +330,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let players=[],cur=0,busy=false,count=2,finishOrder=[],picking=null;
 
 function effText(e){
-  return {fwd:`${e.n}マスすすむ`,back:`${e.n}マスもどる`,rest:`${e.n}回休み`,dice:"サイコロをふり、出た目の数すすむ",
+  return {fwd:`${e.n}マス進む`,back:`${e.n}マス戻る`,rest:`${e.n}回休み`,dice:"サイコロを振り、出た目の数進む",
     warp:`${e.n}マス以内の好きなマスにワープ`,home:"ふりだしに戻る",goal:"ゴール！",start:"",none:""}[e.k];
 }
 function badge(e){
-  const t={fwd:`${e.n}マスすすむ`,back:`${e.n}マスもどる`,rest:`${e.n}回休み`,dice:"もう一度サイコロ",warp:`${e.n}マス内ワープ`,home:"ふりだしへ"}[e.k];
+  const t={fwd:`${e.n}マス進む`,back:`${e.n}マス戻る`,rest:`${e.n}回休み`,dice:"もう一度サイコロ",warp:`${e.n}マス内ワープ`,home:"ふりだしへ"}[e.k];
   return t?`<span class="badge b-${e.k}">${t}</span>`:"";
 }
 
@@ -495,8 +500,8 @@ function render(){
   const end=players.every(p=>p.done);
   const p=players[cur];
   $("#turn .dot").style.background=end?"#999":p.color;
-  $("#turn .who").innerHTML=end?"ゲーム終了！":`${esc(p.name)}${players.length>1?" の番":""} <small class="tn">${p.turns+(busy?0:1)}ターン目</small>`;
-  $("#turn .where").innerHTML=end?"":`<small>いまのマス</small><b>${posLabel(p.pos)}</b>`;
+  $("#turn .who").innerHTML=end?"ゲーム終了！":`${esc(p.name)}${players.length>1?" の番":""} <small class="tn">${Math.max(1,p.turns+(busy?0:1))}ターン目</small>`;
+  $("#turn .where").innerHTML=end?"":`<small>今のマス</small><b>${posLabel(p.pos)}</b>`;
   $("#chips").innerHTML=players.length<2?"":players.map((q,i)=>`<span class="chip${i===cur&&!end?" now":""}${q.done?" out":""}"><i style="background:${q.color}"></i>${esc(q.name)}<em>${q.done?"🏁"+(finishOrder.indexOf(i)+1)+"位":q.rest?"お休み"+q.rest:q.pos===0?"START":q.pos+"マス目"}</em></span>`).join("");
   $("#roll").disabled=busy||end;$("#tokens").classList.toggle("busy",busy);$("#roll").style.setProperty("--pc",end?"#fff":p.color);$("#roll .who").textContent=end?"":"●";$("#quit").disabled=busy;
   players.forEach((q,i)=>q.el.classList.toggle("now",i===cur&&!end));
@@ -525,7 +530,7 @@ function onCell(i){
   if(performance.now()-lastDragEnd<250)return;
   if(picking){picking(i);return}
   if(busy||!$("#sheetOv").hidden||isBlank(i))return;
-  sheet(i,null,"とじる");
+  sheet(i,null,"閉じる");
 }
 
 /* ---------- サイコロ ---------- */
@@ -572,18 +577,18 @@ async function land(p){
   const i=p.pos,e=SQ[i].e,nm=esc(p.name);
   if(e.k==="goal"){await finish(p);return}
   if(e.k==="start"||e.k==="none"){await sleep(300);return}
-  await sheet(i,`<span style="color:${p.color}">●</span> ${nm} がとまった！`);
-  if(e.k==="fwd"){toast(`${nm}：${e.n}マスすすむ`);await step(p,1,e.n);if(p.pos===GOAL)await finish(p)}
-  else if(e.k==="back"){toast(`${nm}：${e.n}マスもどる`);await step(p,-1,e.n)}
+  await sheet(i,`<span style="color:${p.color}">●</span> ${nm} が止まった！`);
+  if(e.k==="fwd"){toast(`${nm}：${e.n}マス進む`);await step(p,1,e.n);if(p.pos===GOAL)await finish(p)}
+  else if(e.k==="back"){toast(`${nm}：${e.n}マス戻る`);await step(p,-1,e.n)}
   else if(e.k==="rest"){p.rest=e.n;toast(`${nm}：${e.n}回休み…`)}
   else if(e.k==="home"){toast(`${nm}：ふりだしに戻る！`,2600);p.pos=0;startHop(p);followMe(p);render();await sleep(700)}
-  else if(e.k==="dice"){const m=await rollDice(`${p.name}：もう一度サイコロ`);toast(`${nm}：${m}マスすすむ`);await step(p,1,m);if(p.pos===GOAL)await finish(p)}
+  else if(e.k==="dice"){const m=await rollDice(`${p.name}：もう一度サイコロ`);toast(`${nm}：${m}マス進む`);await step(p,1,m);if(p.pos===GOAL)await finish(p)}
   else if(e.k==="warp"){await warp(p,e.n);if(p.pos===GOAL)await finish(p)}
 }
 /* 新幹線でワープ：画面を新幹線が横切る間にコマを移す */
 async function shinkansen(p,j){
   const a=p.pos,dir=j>a?1:-1,EXT=300;
-  // 走る道：いまのマスから行き先まで、マスの中心を順にたどる（前後に少し線路をのばす）
+  // 走る道：今のマスから行き先まで、マスの中心を順にたどる（前後に少し線路をのばす）
   const pts=[];for(let k=a;k!==j+dir;k+=dir)pts.push(center(k));
   const ext=(p0,p1)=>{const dx=p0[0]-p1[0],dy=p0[1]-p1[1],l=Math.hypot(dx,dy)||1;return[p0[0]+dx/l*EXT,p0[1]+dy/l*EXT]};
   pts.unshift(ext(pts[0],pts[1]));pts.push(ext(pts[pts.length-1],pts[pts.length-2]));
@@ -599,7 +604,7 @@ async function shinkansen(p,j){
   const tween=(ms,fn)=>new Promise(res=>{const t0=performance.now();(function f(now){const u=Math.min(1,(now-t0)/ms);fn(u);if(u<1)requestAnimationFrame(f);else res()})(t0)});
   follow=true;focusOn(a,playZoom());camT.tilt=mode3d?TILT3D:0;
   // 1. 新幹線がホームに入ってくる
-  toast("🚄 新幹線がきた！");
+  toast("🚄 新幹線が来た！");
   place(d0-220);t.classList.add("on");
   await tween(900,u=>{const e=1-(1-u)**3;place(d0-220*(1-e))});
   // 2. コマが乗りこむ
@@ -710,17 +715,29 @@ function startGame(){
   showAll();Object.assign(cam,camT);follow=true;render();
   setTimeout(()=>{focusOn(0,playZoom());camT.tilt=mode3d?TILT3D:0},900);   // 全体を見せてからSTARTへ寄る
   if(players.length>1){
+    // 順番決め：名前がくるくる入れ替わってから、1番から順に決まっていく
+    busy=true;render();
     $("#sheet").className="sheet goalsheet";
-    $("#sheet").innerHTML=`<div class="tx" style="font-size:20px">順番が決まりました！</div><ol class="rank">${players.map((q,k)=>`<li><span>${k+1}番</span><i style="background:${q.color}"></i>${esc(q.name)}</li>`).join("")}</ol><button class="ok">スタート！</button>`;
+    $("#sheet").innerHTML=`<div class="tx" style="font-size:20px" id="ordT">順番を決めています…</div><ol class="rank order">${players.map((q,k)=>`<li><span>${k+1}番</span><i></i><b></b></li>`).join("")}</ol><button class="ok" disabled>スタート！</button>`;
     $("#sheetOv").hidden=false;
-    $("#sheet .ok").onclick=()=>{$("#sheetOv").hidden=true;toast(`${esc(players[0].name)} の番。サイコロをふってね！`,2600)};
-  }else toast(`${esc(players[0].name)} の番。サイコロをふってね！`,2600);
+    const lis=[...document.querySelectorAll("#sheet .order li")],ok=$("#sheet .ok");
+    const show=(li,q)=>{li.querySelector("i").style.background=q.color;li.querySelector("b").textContent=q.name};
+    let fixed=0;
+    const spin=setInterval(()=>{const pool=players.slice(fixed).sort(()=>Math.random()-.5);lis.slice(fixed).forEach((li,k)=>show(li,pool[k]))},70);
+    (async()=>{
+      await sleep(1200);
+      for(let k=0;k<players.length;k++){fixed=k+1;show(lis[k],players[k]);lis[k].classList.add("fix");if(k<players.length-1)await sleep(500)}
+      clearInterval(spin);
+      $("#ordT").textContent="順番が決まりました！";ok.disabled=false;busy=false;render();
+    })();
+    ok.onclick=()=>{$("#sheetOv").hidden=true;toast(`${esc(players[0].name)} の番。サイコロを振ってね！`,2600)};
+  }else toast(`${esc(players[0].name)} の番。サイコロを振ってね！`,2600);
 }
 $("#startBtn").onclick=startGame;
 $("#quit").onclick=()=>{
   if(busy)return;
   $("#sheet").className="sheet goalsheet";
-  $("#sheet").innerHTML=`<div class="tx" style="font-size:20px">ゲームを終わりますか？</div><div class="who">いまの進み具合は消えて、最初の画面にもどります。</div><div class="btns"><button class="ok sub" id="qNo">つづける</button><button class="ok" id="qYes">終わる</button></div>`;
+  $("#sheet").innerHTML=`<div class="tx" style="font-size:20px">ゲームを終わりますか？</div><div class="who">今の進み具合は消えて、最初の画面に戻ります。</div><div class="btns"><button class="ok sub" id="qNo">続ける</button><button class="ok" id="qYes">終わる</button></div>`;
   $("#sheetOv").hidden=false;
   const close=()=>{$("#sheetOv").hidden=true;$("#sheetOv").onclick=null};
   $("#qNo").onclick=close;$("#sheetOv").onclick=ev=>{if(ev.target.id==="sheetOv")close()};
