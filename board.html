@@ -210,7 +210,7 @@ button{font:inherit;cursor:pointer;border:0}
 
 <div id="bottom">
   <div id="toast"></div>
-  <button id="roll" disabled><span class="mini"><b></b><b class="x"></b><b></b><b class="x"></b><b></b><b class="x"></b><b></b><b class="x"></b><b></b></span><span class="who"></span>サイコロを振る</button>
+  <button id="roll" disabled><span class="mini"><b></b><b class="x"></b><b></b><b class="x"></b><b></b><b class="x"></b><b></b><b class="x"></b><b></b></span><span class="who"></span>サイコロをふる</button>
 </div>
 
 <div id="diceOv" hidden>
@@ -331,11 +331,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 let players=[],cur=0,busy=false,count=2,finishOrder=[],picking=null;
 
 function effText(e){
-  return {fwd:`${e.n}マス進む`,back:`${e.n}マス戻る`,rest:`${e.n}回休み`,dice:"サイコロを振り、出た目の数進む",
+  return {fwd:`${e.n}マスすすむ`,back:`${e.n}マスもどる`,rest:`${e.n}回休み`,dice:"サイコロをふり、出た目の数すすむ",
     warp:`${e.n}マス以内の好きなマスにワープ`,home:"ふりだしに戻る",goal:"ゴール！",start:"",none:""}[e.k];
 }
 function badge(e){
-  const t={fwd:`${e.n}マス進む`,back:`${e.n}マス戻る`,rest:`${e.n}回休み`,dice:"もう一度サイコロ",warp:`${e.n}マス内ワープ`,home:"ふりだしへ"}[e.k];
+  const t={fwd:`${e.n}マスすすむ`,back:`${e.n}マスもどる`,rest:`${e.n}回休み`,dice:"もう一度サイコロ",warp:`${e.n}マス内ワープ`,home:"ふりだしへ"}[e.k];
   return t?`<span class="badge b-${e.k}">${t}</span>`:"";
 }
 
@@ -579,11 +579,11 @@ async function land(p){
   if(e.k==="goal"){await finish(p);return}
   if(e.k==="start"||e.k==="none"){await sleep(300);return}
   await sheet(i,`<span style="color:${p.color}">●</span> ${nm} が止まった！`);
-  if(e.k==="fwd"){toast(`${nm}：${e.n}マス進む`);await step(p,1,e.n);if(p.pos===GOAL)await finish(p)}
-  else if(e.k==="back"){toast(`${nm}：${e.n}マス戻る`);await step(p,-1,e.n)}
+  if(e.k==="fwd"){toast(`${nm}：${e.n}マスすすむ`);await step(p,1,e.n);if(p.pos===GOAL)await finish(p)}
+  else if(e.k==="back"){toast(`${nm}：${e.n}マスもどる`);await step(p,-1,e.n)}
   else if(e.k==="rest"){p.rest=e.n;toast(`${nm}：${e.n}回休み…`)}
   else if(e.k==="home"){toast(`${nm}：ふりだしに戻る！`,2600);p.pos=0;startHop(p);followMe(p);render();await sleep(700)}
-  else if(e.k==="dice"){const m=await rollDice(`${p.name}：もう一度サイコロ`);toast(`${nm}：${m}マス進む`);await step(p,1,m);if(p.pos===GOAL)await finish(p)}
+  else if(e.k==="dice"){const m=await rollDice(`${p.name}：もう一度サイコロ`);toast(`${nm}：${m}マスすすむ`);await step(p,1,m);if(p.pos===GOAL)await finish(p)}
   else if(e.k==="warp"){await warp(p,e.n);if(p.pos===GOAL)await finish(p)}
 }
 /* 新幹線でワープ：画面を新幹線が横切る間にコマを移す */
@@ -731,8 +731,8 @@ function startGame(){
       clearInterval(spin);
       $("#ordT").textContent="順番が決まりました！";ok.disabled=false;busy=false;render();
     })();
-    ok.onclick=()=>{$("#sheetOv").hidden=true;toast(`${esc(players[0].name)} の番。サイコロを振ってね！`,2600)};
-  }else toast(`${esc(players[0].name)} の番。サイコロを振ってね！`,2600);
+    ok.onclick=()=>{$("#sheetOv").hidden=true;toast(`${esc(players[0].name)} の番。サイコロをふってね！`,2600)};
+  }else toast(`${esc(players[0].name)} の番。サイコロをふってね！`,2600);
 }
 $("#startBtn").onclick=startGame;
 $("#quit").onclick=()=>{
