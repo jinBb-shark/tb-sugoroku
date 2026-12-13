@@ -23,7 +23,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;-webkit-text-size-adju
   font-family:"Zen Maru Gothic",system-ui,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button{font:inherit;cursor:pointer;border:0}
 
-/* ---------- 3D の盤 ---------- */
+/* 盤 */
 #view{position:fixed;inset:0;overflow:hidden;contain:strict;touch-action:none;perspective:1000px;
   background:radial-gradient(120% 80% at 50% 40%,#33405a 0%,#1b2230 70%)}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
@@ -54,7 +54,7 @@ button{font:inherit;cursor:pointer;border:0}
 .cell.pick,.goal.pick{animation:pick 1s ease-in-out infinite;outline:4px dashed var(--warp);outline-offset:2px}
 @keyframes pick{50%{filter:brightness(1.18) saturate(1.3)}}
 
-/* ---------- コマ ---------- */
+/* コマ */
 #tokens{position:fixed;inset:0;pointer-events:none;overflow:hidden;contain:strict}
 .tok{position:absolute;left:0;top:0;width:40px;height:56px;transform-origin:50% 100%}
 .tok .shadow{position:absolute;left:4px;bottom:-5px;width:32px;height:10px;border-radius:50%;background:#0006;filter:blur(1px)}
@@ -72,7 +72,7 @@ button{font:inherit;cursor:pointer;border:0}
 .tok.now .head{animation:bob 1.2s ease-in-out infinite;box-shadow:0 0 0 4px #ffd84a,0 3px 8px #0006}
 @keyframes bob{50%{transform:translateY(-4px)}}
 
-/* ---------- HUD ---------- */
+/* 画面上部・ボタン */
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;pointer-events:none}
 #turn{pointer-events:auto;display:flex;align-items:center;gap:8px;margin:0 auto;max-width:480px;background:#fffdf6ee;
   border-radius:16px;padding:8px 12px;box-shadow:0 4px 14px #0004}
@@ -109,7 +109,7 @@ button{font:inherit;cursor:pointer;border:0}
 #roll .mini b{border-radius:50%;background:#c8202e;margin:1px}
 #roll .mini b.x{visibility:hidden}
 
-/* ---------- サイコロ ---------- */
+/* サイコロ */
 #diceOv{position:fixed;inset:0;display:grid;place-items:center;background:#0006;z-index:20}
 .dstage{perspective:700px;display:grid;place-items:center;gap:22px}
 .dwrap{width:110px;height:110px;animation:toss .95s cubic-bezier(.3,.7,.4,1) both}
@@ -127,13 +127,13 @@ button{font:inherit;cursor:pointer;border:0}
 .boardonly #hud,.boardonly #bottom,.boardonly #bMe{display:none!important}
 .boardonly #tools{top:auto;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:none}
 
-/* ---------- 新幹線（盤面の上を走る）---------- */
+/* 新幹線 */
 #tsk{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s}
 #tsk.on{opacity:1}
 .tsk{position:absolute;left:0;top:0;height:46px;margin-top:-23px;transform-origin:50% 50%;filter:drop-shadow(0 6px 4px #0005)}
 .tsk.car1{width:150px;margin-left:-75px}.tsk.car2{width:124px;margin-left:-62px}
 
-/* ---------- シート ---------- */
+/* カード */
 .ov{position:fixed;inset:0;background:#0007;z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:min(520px,100%);background:#fffaf0;border-radius:24px 24px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom) + 18px);
   box-shadow:0 -10px 30px #0006;animation:up .28s cubic-bezier(.2,.9,.3,1.1)}
@@ -150,7 +150,7 @@ button{font:inherit;cursor:pointer;border:0}
 .sheet.goalsheet{text-align:center}
 .sheet.goalsheet .big{font-family:"Yusei Magic",sans-serif;font-size:40px;color:#b8202e}
 
-/* ---------- 設定・結果 ---------- */
+/* スタート・結果画面 */
 .panel{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 80% at 50% 30%,#33405acc,#1b2230f2)}
 .card{width:min(420px,100%);max-width:calc(100vw - 32px);background:#fffaf0;border-radius:24px;padding:22px 20px;box-shadow:0 20px 50px #0008;max-height:100%;overflow-x:hidden;overflow-y:auto}
 .card h1{font-family:"Yusei Magic",sans-serif;font-weight:400;font-size:28px;margin:0;text-align:center;color:#4a2e08;line-height:1.25}
@@ -251,11 +251,11 @@ button{font:inherit;cursor:pointer;border:0}
 </div>
 
 <script>
-/* =========================================================
-   マスの定義（ここを書き換えればマスの内容が変わる）
-   e: 効果  fwd=進む back=戻る rest=休み dice=サイコロの目だけ進む
-           warp=n マス以内の好きなマスへ home=ふりだし none=なにもないマス
-   ========================================================= */
+/* 目次
+   1. マスの内容   2. 盤面の配置   3. 盤面の描画   4. カメラ
+   5. 操作         6. 表示         7. カード       8. サイコロ
+   9. 進行         10. ワープ      11. スタート    12. 盤面のみ表示 */
+/* 1. マスの内容 */
 const SQUARES=[
  {name:"START",text:"トロンボーンを始める！",e:{k:"start"}},
  {name:"ゆりゆり",text:"「ゆりゆりさんに似てる」と後輩にらくだの写真を見せられる。",e:{k:"back",n:1}},
@@ -301,12 +301,7 @@ const SQUARES=[
 ];
 SQUARES.forEach(s=>{if(s.e.k==="none"){s.name="";s.text=""}});
 
-/* ---------- 盤面レイアウト（トロンボーンの形）----------
-   A列: START〜10 を上から下（スライドの片側）
-   下のU字: ちい→かほ（スライドの先）
-   B列: 13〜24 を下から上（スライドのもう片側）
-   上のU字: たにさら→なにもないマス
-   C列: 27〜39 を上から下、最後にベル（GOAL） */
+/* 2. 盤面の配置 */
 const SQ=SQUARES, GOAL=SQ.length-1;
 const CW=170, XA=40, XB=240, XC=440, EV=108, BL=30, GAP=4;
 const isBlank=i=>SQ[i].e.k==="none";
@@ -319,7 +314,7 @@ const R=[];
   const yt=yu-EV; R[25]=[XB,yt,CW,EV]; R[26]=[XC,yt,CW,EV];
   y=yt+EV+GAP; for(let i=27;i<=39;i++){const h=hOf(i);R[i]=[XC,y,CW,h];y+=h+GAP}
   R[GOAL]=[XC-60,y+14,CW+120,150];
-  const top=Math.min(yt,R[0][1]-170), dy=30-top; R.forEach(r=>r[1]+=dy);   // 上端をそろえる
+  const top=Math.min(yt,R[0][1]-170), dy=30-top; R.forEach(r=>r[1]+=dy);
 })();
 const BW=690, BH=Math.ceil(R[GOAL][1]+R[GOAL][3]+40);
 const center=i=>{const r=R[i];return i===GOAL?[r[0]+r[2]/2,r[1]+r[3]*0.6]:[r[0]+r[2]/2,r[1]+r[3]/2]};
@@ -339,16 +334,15 @@ function badge(e){
   return t?`<span class="badge b-${e.k}">${t}</span>`:"";
 }
 
-/* ---------- 盤面を描く ---------- */
+/* 3. 盤面の描画 */
 function buildBoard(){
   const b=$("#board");b.style.width=BW+"px";b.style.height=BH+"px";
   const svg=$("#deco");svg.setAttribute("width",BW);svg.setAttribute("height",BH);svg.setAttribute("viewBox",`0 0 ${BW} ${BH}`);
-  // 管（トロンボーンのチューブ）: マスの中心を順につなぐ
   const ax=XA+CW/2, gx=XC+CW/2, gr=R[GOAL];
   const pts=[[ax,R[0][1]-40]];for(let i=0;i<GOAL;i++)pts.push(center(i));pts.push([gx,gr[1]+10]);
   const d="M"+pts.map(p=>p.join(",")).join(" L");
-  const by=gr[1]+gr[3]-14;   // ベルの縁
-  const mp=R[0][1];          // マウスピース
+  const by=gr[1]+gr[3]-14;
+  const mp=R[0][1];
   svg.innerHTML=`
    <defs>
     <linearGradient id="bell" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b98222"/><stop offset=".45" stop-color="#f6d36a"/><stop offset="1" stop-color="#b98222"/></linearGradient>
@@ -389,8 +383,8 @@ function buildBoard(){
   });
 }
 
-/* ---------- カメラ（ココフォリア風に盤を立体的に動かす）---------- */
-const D=1000;   // perspective
+/* 4. カメラ */
+const D=1000;
 const cam={fx:BW/2,fy:BH/2,z:.5,tilt:0,yaw:0}, camT={...cam};
 let mode3d=true, follow=true;
 const TILT3D=42;
@@ -418,7 +412,6 @@ function playZoom(){const[w,h]=vsize();return Math.max(.75,Math.min(1.5,w/400,h/
 function focusOn(i,z){const[x,y]=center(i);camT.fx=x;camT.fy=y;if(z)camT.z=z}
 function showAll(){camT.fx=BW/2;camT.fy=BH/2;camT.z=fitZoom();camT.tilt=0;camT.yaw=0;follow=false}
 
-/* コマの表示位置（同じマスに複数いるときは横にずらす） */
 function tokenTargets(){
   const g={};players.forEach((p,i)=>{(g[p.pos]=g[p.pos]||[]).push(i)});
   const out={};
@@ -438,7 +431,6 @@ function frame(now){
   players.forEach((p,i)=>{
     const el=p.el,T=tg[i];
     if(!p.disp)p.disp=[...T];
-    // 1回跳ねる＝1マス：跳ねている間に前のマスから次のマスへ移る
     let hop=0;
     if(p.hop){
       if(!p.from)p.from=[...p.disp];
@@ -457,7 +449,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
-/* ---------- 指・マウスでの操作 ---------- */
+/* 5. 操作 */
 const ptrs=new Map();let g0=null,moved=0,lastDragEnd=0;
 const view=$("#view");
 view.addEventListener("pointerdown",e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY,e.button]);g0=null;if(ptrs.size===1)moved=0});
@@ -493,7 +485,7 @@ $("#bOut").onclick=()=>{camT.z/=1.25;clampCam(camT)};
 $("#bAll").onclick=showAll;
 $("#bMe").onclick=()=>{follow=true;if(players[cur]){focusOn(players[cur].pos,playZoom());camT.tilt=mode3d?TILT3D:0}};
 
-/* ---------- 表示 ---------- */
+/* 6. 表示 */
 let toastTimer=0;
 function toast(t,ms=2200){const el=$("#toast");el.innerHTML=t;el.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),ms)}
 function posLabel(i){return i===0?"START":i===GOAL?"GOAL":isBlank(i)?`${i}マス目`:`${i}：${esc(SQ[i].name)}`}
@@ -511,7 +503,7 @@ function render(){
   if(!end&&p.pos!==GOAL)document.querySelector(`[data-i="${p.pos}"]`)?.classList.add("here");
 }
 
-/* ---------- シート（マスの内容）---------- */
+/* 7. カード */
 function sheet(i,who,okText="OK"){
   return new Promise(res=>{
     const s=SQ[i],e=s.e;
@@ -534,7 +526,7 @@ function onCell(i){
   sheet(i,null,"閉じる");
 }
 
-/* ---------- サイコロ ---------- */
+/* 8. サイコロ */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const FACE_POS={1:"",2:"rotateY(90deg)",3:"rotateX(90deg)",4:"rotateX(-90deg)",5:"rotateY(-90deg)",6:"rotateY(180deg)"};
 const SHOW={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
@@ -556,7 +548,7 @@ async function rollDice(label){
   ov.hidden=true;return n;
 }
 
-/* ---------- 進行 ---------- */
+/* 9. 進行 */
 function followMe(p){if(follow)focusOn(p.pos)}
 async function step(p,dir,n){
   for(let k=0;k<n;k++){
@@ -586,10 +578,9 @@ async function land(p){
   else if(e.k==="dice"){const m=await rollDice(`${p.name}：もう一度サイコロ`);toast(`${nm}：${m}マスすすむ`);await step(p,1,m);if(p.pos===GOAL)await finish(p)}
   else if(e.k==="warp"){await warp(p,e.n);if(p.pos===GOAL)await finish(p)}
 }
-/* 新幹線でワープ：画面を新幹線が横切る間にコマを移す */
+/* 10. ワープ */
 async function shinkansen(p,j){
   const a=p.pos,dir=j>a?1:-1,EXT=300;
-  // 走る道：今のマスから行き先まで、マスの中心を順にたどる（前後に少し線路をのばす）
   const pts=[];for(let k=a;k!==j+dir;k+=dir)pts.push(center(k));
   const ext=(p0,p1)=>{const dx=p0[0]-p1[0],dy=p0[1]-p1[1],l=Math.hypot(dx,dy)||1;return[p0[0]+dx/l*EXT,p0[1]+dy/l*EXT]};
   pts.unshift(ext(pts[0],pts[1]));pts.push(ext(pts[pts.length-1],pts[pts.length-2]));
@@ -600,25 +591,19 @@ async function shinkansen(p,j){
   const ang=d=>{const q=at(d-30),r=at(d+30);return Math.atan2(r[1]-q[1],r[0]-q[0])*180/Math.PI};
   const t=$("#tsk"),c1=t.querySelector(".car1"),c2=t.querySelector(".car2");
   const put=(el,d)=>{const[x,y]=at(d);el.style.transform=`translate(${x}px,${y}px) rotate(${ang(d)}deg)`};
-  // 先頭車両の中心＝d、2両目はその後ろ
   const place=d=>{put(c1,d);put(c2,d-140);return at(d)};
   const tween=(ms,fn)=>new Promise(res=>{const t0=performance.now();(function f(now){const u=Math.min(1,(now-t0)/ms);fn(u);if(u<1)requestAnimationFrame(f);else res()})(t0)});
   follow=true;focusOn(a,playZoom());camT.tilt=mode3d?TILT3D:0;
-  // 1. 新幹線がホームに入ってくる
   toast("🚄 新幹線が来た！");
   place(d0-220);t.classList.add("on");
   await tween(900,u=>{const e=1-(1-u)**3;place(d0-220*(1-e))});
-  // 2. コマが乗りこむ
   p.boarding=true;p.ride=at(d0);startHop(p);await sleep(HOP+120);p.boarding=false;
-  // 3. 道に沿って走る（カメラも追いかける）
   t.classList.add("go");toast(`🚄 ${posLabel(j)} へ出発！`,1800);
   const ms=1000+(d1-d0)*1.2;
   await tween(ms,u=>{const e=u<.5?2*u*u:1-2*(1-u)*(1-u);const xy=place(d0+e*(d1-d0));p.ride=xy;camT.fx=xy[0];camT.fy=xy[1]});
   t.classList.remove("go");
-  // 4. 着いたら降りる
   p.pos=j;p.ride=null;startHop(p);render();
   await sleep(HOP+200);
-  // 5. 新幹線は走り去る
   t.classList.add("go");
   await tween(700,u=>{place(d1+260*u*u);if(u>.6)t.classList.remove("on")});
   t.classList.remove("go","on");
@@ -627,7 +612,6 @@ function warp(p,n){
   return new Promise(res=>{
     const lo=Math.max(0,p.pos-n),hi=Math.min(GOAL,p.pos+n);
     const els=[];for(let j=lo;j<=hi;j++){if(j===p.pos)continue;const el=document.querySelector(`[data-i="${j}"]`);el.classList.add("pick");els.push(el)}
-    // 候補が全部見えるように引く
     let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(let j=lo;j<=hi;j++){const r=R[j];x1=Math.min(x1,r[0]);y1=Math.min(y1,r[1]);x2=Math.max(x2,r[0]+r[2]);y2=Math.max(y2,r[1]+r[3])}
     const[w,h]=vsize();camT.fx=(x1+x2)/2;camT.fy=(y1+y2)/2;camT.tilt=0;camT.yaw=0;
     camT.z=Math.min(playZoom(),(w-70)/(x2-x1+40),(h-230)/(y2-y1+40));follow=false;
@@ -652,7 +636,6 @@ async function nextTurn(){
     cur=(cur+1)%players.length;const q=players[cur];
     if(q.done)continue;
     if(q.rest>0){
-      // お休みの人のコマへカメラを移して、休み中であることを見せてから次へ
       q.turns++;follow=true;focusOn(q.pos,playZoom());camT.tilt=mode3d?TILT3D:0;render();
       await sleep(500);
       const left=q.rest-1;
@@ -689,7 +672,7 @@ function showResult(){
   $("#result").hidden=false;
 }
 
-/* ---------- 設定 ---------- */
+/* 11. スタート */
 function renderSetup(){
   const c=$("#counts");c.innerHTML="";
   [1,2,3,4].forEach(k=>{const b=document.createElement("button");b.textContent=k+"人";b.className=k===count?"on":"";b.onclick=()=>{count=k;renderSetup()};c.appendChild(b)});
@@ -709,14 +692,12 @@ function startGame(){
     $("#tokens").appendChild(el);
     return{name,color:COLORS[i],pos:0,rest:0,done:false,el,disp:null,hop:0,turns:0};
   });
-  // 順番はランダムに決める（色と名前はそのまま）
   for(let i=players.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[players[i],players[j]]=[players[j],players[i]]}
   cur=0;finishOrder=[];busy=false;picking=null;
   $("#setup").hidden=true;$("#result").hidden=true;
   showAll();Object.assign(cam,camT);follow=true;render();
-  setTimeout(()=>{focusOn(0,playZoom());camT.tilt=mode3d?TILT3D:0},900);   // 全体を見せてからSTARTへ寄る
+  setTimeout(()=>{focusOn(0,playZoom());camT.tilt=mode3d?TILT3D:0},900);
   if(players.length>1){
-    // 順番決め：名前がくるくる入れ替わってから、1番から順に決まっていく
     busy=true;render();
     $("#sheet").className="sheet goalsheet";
     $("#sheet").innerHTML=`<div class="tx" style="font-size:20px" id="ordT">順番を決めています…</div><ol class="rank order">${players.map((q,k)=>`<li><span>${k+1}番</span><i></i><b></b></li>`).join("")}</ol><button class="ok" disabled>スタート！</button>`;
@@ -754,7 +735,7 @@ $("#againBtn").onclick=quitGame;
 
 buildBoard();renderSetup();
 showAll();Object.assign(cam,camT);
-/* 盤だけモード（?board を付けて開く）：ゲームの画面を出さずに盤面だけ見せる */
+/* 12. 盤面のみ表示 */
 const BOARD_ONLY=window.BOARD_ONLY===true;
 if(BOARD_ONLY){
   document.body.classList.add("boardonly");anchorY=0.5;lastT="";$("#setup").hidden=true;
