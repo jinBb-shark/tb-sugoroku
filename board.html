@@ -755,7 +755,7 @@ $("#againBtn").onclick=quitGame;
 buildBoard();renderSetup();
 showAll();Object.assign(cam,camT);
 /* 盤だけモード（?board を付けて開く）：ゲームの画面を出さずに盤面だけ見せる */
-const BOARD_ONLY=window.BOARD_ONLY||new URLSearchParams(location.search).has("board");
+const BOARD_ONLY=window.BOARD_ONLY===true;
 if(BOARD_ONLY){
   document.body.classList.add("boardonly");anchorY=0.5;lastT="";$("#setup").hidden=true;
   mode3d=false;$("#bView").textContent="立体";
